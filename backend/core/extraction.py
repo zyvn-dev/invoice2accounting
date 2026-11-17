@@ -60,3 +60,19 @@ if __name__ == "__main__":
         assert sum(i["amount"] for i in data["line_items"]) == data["subtotal"]
         assert data["subtotal"] + data["tax_amount"] == data["total"]
         print(f"✅ {name}: schema + arithmetic OK")
+from pydantic import BaseModel
+
+class LineItem(BaseModel):
+    description: str
+    quantity: float
+    unit_price: float
+    amount: float
+
+class InvoiceData(BaseModel):
+    vendor_name: str
+    invoice_number: str
+    date: str
+    line_items: list[LineItem]
+    subtotal: float
+    tax_amount: float
+    total: float
