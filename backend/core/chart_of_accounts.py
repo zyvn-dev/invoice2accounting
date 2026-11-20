@@ -5,9 +5,11 @@
 
 import json
 import os
+from pathlib import Path
 
-ACCOUNTS_PATH = os.path.join("data", "accounts.json")
-
+ACCOUNTS_PATH = str(Path(__file__).resolve().parents[2] / "data" / "accounts.json")
+# __file__ = .../backend/core/chart_of_accounts.py -> parents[2] = project root,
+# so the path works no matter which folder the program is launched from.
 
 def load_accounts(path: str = ACCOUNTS_PATH) -> list[dict]:
     with open(path, "r") as f:

@@ -17,5 +17,6 @@
   {"code": "5020", "name": "Rent Expense", "type": "Expense", "normal_balance": "Debit", "description": "Cost of renting business premises."},
   {"code": "5030", "name": "Utilities Expense", "type": "Expense", "normal_balance": "Debit", "description": "Electricity, gas, water, internet bills."},
   {"code": "5040", "name": "Repairs & Maintenance Expense", "type": "Expense", "normal_balance": "Debit", "description": "Cost of repairing or maintaining existing assets."},
-  {"code": "5050", "name": "Miscellaneous Expense", "type": "Expense", "normal_balance": "Debit", "description": "Small expenses that don't fit any other category."}
+  {"code": "5050", "name": "Miscellaneous Expense", "type": "Expense", "normal_balance": "Debit", "description": "Small expenses that don't fit any other category."},
+  {"code": "5060", "name": "Rounding Adjustment", "type": "Expense", "normal_balance": "Debit", "description": "System account: small rounding differences between invoice lines and the printed total."}
 ]
