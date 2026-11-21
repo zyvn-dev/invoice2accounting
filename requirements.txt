@@ -1,9 +1,8 @@
-fastapi==0.115.0
-uvicorn==0.32.0
-streamlit==1.39.0
-opencv-python==4.10.0.84
-numpy==1.26.4
-pandas==2.2.3
-python-dotenv==1.0.1
-requests==2.32.3
-google-genai==3.3.0
+google-genai==3.6.1
+numpy==2.4.6
+opencv-python==5.1.0.95
+pydantic==2.14.4
+pydantic_core==2.50.5
+streamlit
+pandas
+python-dotenv
