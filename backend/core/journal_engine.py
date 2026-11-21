@@ -3,13 +3,12 @@
 
 from decimal import Decimal, ROUND_HALF_UP    # Decimal = exact decimal arithmetic (floats are not)
 
-from backend.core.chart_of_accounts import load_accounts, get_account_by_code
+from backend.core.chart_of_accounts import load_accounts, get_account_by_code, INPUT_TAX_CODE, ROUNDING_CODE
+from backend.core.journal_validator import validate_journal_entry
 from backend.core.extraction import InvoiceData, mock_extract
 from backend.core.pending_transaction import PendingTransaction, CONFIRMED
 from backend.core.validators import ROUNDING_TOLERANCE
 
-INPUT_TAX_CODE = "1030"
-ROUNDING_CODE = "5060"
 PAYMENT_ACCOUNT = {"cash": "1000", "bank": "1010", "credit": "2000"}   # which account gets the CREDIT
 
 def money(x) -> Decimal:
@@ -56,12 +55,18 @@ def generate_journal_entry(tx: PendingTransaction, accounts: list[dict] | None =
         "total_credit": total_credit,
     }
 
+def build_and_validate(tx: PendingTransaction, accounts: list[dict] | None = None) -> tuple[dict, list[dict]]:
+    """Maker builds, checker audits. Day 11's UI shows `issues` and blocks posting on any error."""
+    accounts = accounts or load_accounts()
+    entry = generate_journal_entry(tx, accounts)
+    return entry, validate_journal_entry(entry, accounts)
+
 def format_entry(e: dict) -> str:
     rows = [f'{e["date"]}  {e["description"]}']
     for l in e["lines"]:
         dr = f'{l["debit"]:>13,.2f}' if l["debit"] else " " * 13
         cr = f'{l["credit"]:>13,.2f}' if l["credit"] else " " * 13
-        rows.append(f'  {l["account_code"]} {l["account_name"]:<28}{dr}{cr}')
+        rows.append(f'  {l["account_code"]} {l["account_name"]:<32}{dr}{cr}')
     rows.append(f'  {"TOTAL":<33}{e["total_debit"]:>13,.2f}{e["total_credit"]:>13,.2f}')
     return "\n".join(rows)
 
@@ -124,3 +129,14 @@ if __name__ == "__main__":
     tx.invoice["total"] = 999999                   # bypasses edit() on purpose: simulates corruption
     expect_error(generate_journal_entry, tx)
     print("✅ guards: unconfirmed and tampered data refused")
+
+    # 6. Independent check: everything the engine produces must pass the validator
+    for label, inv, code, method in [
+        ("laptop/credit",    mock_extract("laptop"),     "1050", "credit"),
+        ("stationery/cash",  mock_extract("stationery"), "5000", "cash"),
+        ("rounding +0.29",   rounded_invoice(1457),      "1050", "credit"),
+        ("rounding -0.71",   rounded_invoice(1456),      "1050", "cash"),
+    ]:
+        entry, issues = build_and_validate(confirmed(inv, code, method))
+        assert issues == [], (label, issues)
+    print("✅ engine output passes independent validation")

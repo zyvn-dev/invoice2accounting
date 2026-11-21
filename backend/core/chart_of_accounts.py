@@ -10,6 +10,10 @@ from pathlib import Path
 ACCOUNTS_PATH = str(Path(__file__).resolve().parents[2] / "data" / "accounts.json")
 # __file__ = .../backend/core/chart_of_accounts.py -> parents[2] = project root,
 # so the path works no matter which folder the program is launched from.
+# System accounts with special meaning to the engine and the validators
+INPUT_TAX_CODE = "1030"
+ROUNDING_CODE = "5060"
+PAYMENT_CODES = {"1000", "1010", "2000"}   # Cash, Bank, Accounts Payable
 
 def load_accounts(path: str = ACCOUNTS_PATH) -> list[dict]:
     with open(path, "r") as f:
