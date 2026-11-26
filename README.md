@@ -14,7 +14,11 @@ Team: Dawood Sultan, Muhammad Zain Umer. Supervisor: Sir Umar Ahmad. Co-supervis
     python -m venv venv
     venv\Scripts\activate
     pip install -r requirements.txt
-    copy .env.example .env        # then put your Gemini key in .env (never commit it)
+    copy .env.example .env
+
+Edit `.env` and set `LLM_API_KEY` to your Gemini API key. Local `.env` files are ignored by Git;
+`.env.example` is a placeholder template and is the only environment file intended for version control.
+Never commit API keys or other credentials.
 
 ## Run the app
     streamlit run frontend/app.py
